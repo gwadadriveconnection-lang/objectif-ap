@@ -43,6 +43,11 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 .hero .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:center}
 .hero svg{width:100%;height:auto;display:block}.hero text{font:700 15px "Nunito Sans",sans-serif;fill:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.me{background:var(--bg);border-radius:16px;padding:14px 16px;margin:6px 0 14px}.me>div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}.me b{font:700 34px/1 "Baloo 2",sans-serif;color:var(--hot)}.me p{margin:8px 0 0;font-size:15px;line-height:1.35}
+.pb{display:block;height:12px;background:var(--soft);border-radius:9px;overflow:hidden}.pb.pbx{height:16px;margin-top:8px}.pb i{display:block;height:100%;background:var(--hot);border-radius:9px}
+.ev{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;max-width:640px}.ev li{text-align:center;font-size:13px;line-height:1.3}.ev b{display:block;min-height:18px;font-size:13px}.ev i{display:block;background:var(--line);border-radius:5px 5px 0 0}.ev .on i{background:var(--hot)}.ev span{white-space:nowrap}
+.thm{list-style:none;margin:0 0 18px;padding:0;max-width:640px}.thm li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:7px 0;line-height:1.25}.thm b{text-align:right}
+.lq{list-style:none;padding:0;margin:0}.lq li{padding:7px 0;border-top:2px solid var(--soft)}#lq{margin-top:22px;max-width:640px}
 .stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 26px;padding:0;list-style:none}
 .stats b{font:700 36px/1 "Baloo 2",sans-serif;display:block;color:var(--hot)}
 .bloc{padding:0;margin:0;list-style:none}.bloc li{padding:12px 0;border-top:2px solid var(--soft)}
@@ -50,6 +55,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <div class="hero"><div class="w"><div>
 <h1>Objectif auxiliaire de puériculture</h1>
 <p>Dix minutes par jour : une leçon, un quiz, un geste. Et en parallèle, ton dossier pour entrer en formation.</p>
+<div class="me"><div><span>Ma progression</span><b id="pn"></b></div><div class="pb pbx" aria-hidden="true"><i id="pb"></i></div><p id="pl"></p></div>
 <div class="acts"><button class="go" id="start"></button></div>
 </div>
 <svg viewBox="0 0 440 330" role="img" aria-label="Bébé couché sur le dos dans un lit vide, en gigoteuse">
@@ -64,8 +70,15 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <text x="138" y="24" text-anchor="middle">Sur le dos, à plat</text><text x="300" y="24" text-anchor="middle">Une gigoteuse</text><text x="220" y="316" text-anchor="middle">Matelas ferme, rien d'autre dans le lit</text>
 </svg></div></div>
 <div class="w">
+<h2>Mon évolution</h2>
+<p id="evt"></p>
+<ul class="ev" id="ev" role="img"></ul>
 <ul class="stats" id="stats"></ul>
-<h2>Ce qu'on apprend en formation</h2>
+<h3>Par thème</h3>
+<ul class="thm" id="thm"></ul>
+<button id="weak" hidden></button>
+<div id="lq"></div>
+<h2 style="margin-top:36px">Ce qu'on apprend en formation</h2>
 <p>1 540 heures, moitié cours, moitié stages, réparties en 5 blocs. Cette appli prépare surtout la sélection et les bases du bloc 1.</p>
 <ol class="bloc">
 <li><b>Bloc 1.</b> Accompagner l'enfant et le soigner au quotidien : <b style="color:var(--hot)">tu es ici</b></li>

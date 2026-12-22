@@ -1,11 +1,11 @@
 {
 const $=i=>document.getElementById(i),KEY='objectif-ap-v1';
-const NEW=()=>({les:{},box:{},ges:{},chk:{},txt:{},days:[],oral:[],lv:0,slow:false});
+const NEW=()=>({les:{},box:{},ges:{},chk:{},txt:{},days:[],oral:[],lv:0,slow:false,prog:{},qz:[]});
 let S=NEW();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const work=()=>{if(!S.days.includes(day()))S.days.push(day());save();stats()};
+const work=()=>{if(!S.days.includes(day()))S.days.push(day());S.prog[day()]=pct();save();stats()};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const R=(a,b)=>a+(Math.random()*(b-a+1)|0);
 const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -61,10 +61,27 @@ au.pause();playing=k;queue=k==='*'?L.map(x=>x[0]):[k];next()};
 au.onended=()=>{$('sayerr').textContent='';next()};au.onpause=au.onplay=mark;
 
 // ---------- Accueil ----------
+const part={l:()=>L.filter(x=>S.les[x[0]]).length/L.length,q:(k)=>{const q=Q.filter(q=>!k||q[1]===k);return q.reduce((a,q)=>a+Math.min(2,S.box[q[0]]||0)/2,0)/q.length},g:()=>G.filter(g=>S.ges[g[0]]).length/G.length};
+// Progression globale : questions 50 %, leçons 30 %, gestes 20 %.
+const pct=()=>Math.round(100*(part.q()*.5+part.l()*.3+part.g()*.2));
+const STEP=[[0,'Je découvre'],[15,'Je prends mes marques'],[35,'Je progresse'],[60,'Je suis solide'],[85,'Je maîtrise']];
+const row=(t,v,n)=>'<li><span>'+t+'</span><span class="pb"><i style="width:'+Math.round(v*100)+'%"></i></span><b>'+n+'</b></li>';
 const stats=()=>{let n=0,o=S.days.includes(day())?0:1;while(S.days.includes(day(n+o)))n++;
+const p=pct(),i=STEP.findLastIndex(x=>p>=x[0]),up=STEP[i+1];
+$('pn').textContent=p+' %';$('pb').style.width=p+'%';$('pl').textContent=STEP[i][1]+(up?'. Prochain palier à '+up[0]+' % : « '+up[1]+' »':'. Continue pour ne rien oublier.');
 const kn=Q.filter(q=>(S.box[q[0]]||0)>=2).length,ls=L.filter(x=>S.les[x[0]]).length;
-$('stats').innerHTML=[[n,n>1?'jours de suite':'jour de suite'],[ls+'/'+L.length,'leçons apprises'],[kn+'/'+Q.length,'questions maîtrisées'],[G.filter(g=>S.ges[g[0]]).length+'/'+G.length,'gestes réussis']].map(x=>'<li><b>'+x[0]+'</b>'+x[1]+'</li>').join('');
+$('stats').innerHTML=[[n,n>1?'jours de suite':'jour de suite'],[S.days.length,S.days.length>1?'jours de travail en tout':'jour de travail en tout'],[kn+'/'+Q.length,'questions maîtrisées']].map(x=>'<li><b>'+x[0]+'</b>'+x[1]+'</li>').join('');
+// Évolution sur 14 jours : un jour sans travail garde la valeur de la veille.
+let last=null;const v=[];for(let k=60;k>=0;k--){const x=S.prog[day(k)];if(x!=null)last=x;if(k<14)v.push([k,last,S.days.includes(day(k))])}
+const first=v.find(x=>x[1]!=null),gain=first?p-first[1]:0;
+$('evt').textContent=!first?'Fais une première leçon ou un quiz : ta courbe démarre aujourd\'hui.':first[0]===0?'Ta courbe démarre aujourd\'hui. Reviens demain pour la voir monter.':gain>0?'Tu as gagné '+gain+(gain>1?' points':' point')+' en '+first[0]+(first[0]>1?' jours.':' jour.'):gain<0?'Tu as perdu '+-gain+(gain<-1?' points':' point')+' : des questions sont à revoir, c\'est normal.':'Stable pour l\'instant. Un quiz suffit pour repartir.';
+const top=Math.max(12,...v.map(x=>x[1]||0));$('ev').innerHTML=v.map(([k,x,w])=>{const d=new Date();d.setDate(d.getDate()-k);const h=x??0;return'<li class="'+(w?'on':'')+'"><b>'+(x!=null&&(k===0||w)?x:'')+'</b><i style="height:'+Math.max(2,Math.round(h/top*100))+'px"></i><span>'+(k?d.getDate():'Auj.')+'</span></li>'}).join('');
+$('ev').setAttribute('aria-label','Progression des 14 derniers jours, aujourd\'hui '+p+' %');
+$('thm').innerHTML=row('Leçons',part.l(),ls+'/'+L.length)+Object.entries(TH).map(([k,t])=>{const q=Q.filter(q=>q[1]===k);return row(t[0],part.q(k),q.filter(q=>(S.box[q[0]]||0)>=2).length+'/'+q.length)}).join('')+row('Gestes',part.g(),G.filter(g=>S.ges[g[0]]).length+'/'+G.length);
+const w=Object.keys(TH).sort((a,b)=>part.q(a)-part.q(b))[0];$('weak').hidden=!S.qz.length;$('weak').dataset.k=w;$('weak').textContent='Travailler mon point faible : '+TH[w][0];
+$('lq').innerHTML=S.qz.length?'<h3>Mes derniers quiz</h3><ul class="lq">'+S.qz.slice(-5).reverse().map(x=>'<li>'+esc(x[1])+' : <b>'+x[2]+' sur '+x[3]+'</b></li>').join('')+'</ul>':'';
 const nx=L.find(x=>!S.les[x[0]]);$('start').textContent=nx?'Leçon du jour : '+nx[1]:'Faire mon quiz du jour'};
+$('weak').onclick=e=>{const k=e.target.dataset.k;S.lv=0;location.hash='quiz';setTimeout(()=>begin(k),60)};
 $('start').onclick=()=>{const nx=L.find(x=>!S.les[x[0]]);location.hash=nx?'lecons':'quiz';if(nx)setTimeout(()=>{const d=$('l-'+nx[0]);d.open=true;d.scrollIntoView({block:'start'})},80)};
 
 // ---------- Leçons ----------
@@ -91,14 +108,14 @@ let a=R(20,30)*60,z=R(2,5);add('Une boîte contient '+a/60*10+' dosettes. Un bé
 o.forEach(x=>{const s=new Set();x[4]=x[4].map((t,i)=>{while(s.has(t))t=t.replace(/\d+/,n=>+n+7);s.add(t);return t})});return o};
 let run=null;const LV=['Tous niveaux','Facile','Moyen','Difficile'];
 const menu=()=>{run=null;$('qz').innerHTML='<h2>Que veux-tu travailler ?</h2><p>Les questions ratées reviennent en premier.</p><div class="chips">'+LV.map((t,i)=>'<button data-v="'+i+'" aria-pressed="'+(S.lv===i)+'">'+t+'</button>').join('')+'</div><div class="pick">'+Object.entries(TH).map(([k,t])=>{const q=Q.filter(q=>q[1]===k&&(!S.lv||q[2]===S.lv));return'<button data-q="'+k+'"><b>'+t[0]+'</b><span>'+t[1]+'. '+q.filter(q=>(S.box[q[0]]||0)>=2).length+' sur '+q.length+' maîtrisées</span></button>'}).join('')+'<button data-q="M"><b>Calculs</b><span>doses, poids, durées. Toujours nouveaux</span></button><button data-q="X"><b>Mélange</b><span>12 questions de tous les thèmes</span></button></div>'};
-const begin=k=>{const src=k==='M'?mix(calc(S.lv)):mix(Q.filter(q=>(k==='X'||q[1]===k)&&(!S.lv||q[2]===S.lv))).sort((a,b)=>(S.box[a[0]]??.5)-(S.box[b[0]]??.5)).slice(0,k==='X'?12:8);run={k,q:mix(src),i:0,s:0};ask()};
+const begin=k=>{const src=k==='M'?mix(calc(S.lv)):mix(Q.filter(q=>(k==='X'||q[1]===k)&&(!S.lv||q[2]===S.lv))).sort((a,b)=>(S.box[a[0]]??.5)-(S.box[b[0]]??.5)).slice(0,k==='X'?12:8);run={k,q:mix(src),i:0,s:0,p:pct()};ask()};
 const ask=()=>{const q=run.q[run.i];run.o=mix(q[4]);$('qz').innerHTML='<div class="bar"><i style="width:'+run.i/run.q.length*100+'%"></i></div><small>Question '+(run.i+1)+' sur '+run.q.length+(run.k==='M'?'':'. '+LV[q[2]])+'</small><h3>'+q[3]+'</h3><div class="opts">'+run.o.map((o,i)=>'<button data-o="'+i+'">'+esc(o)+'</button>').join('')+'</div><div id="fb"></div><p><button class="quiet" data-m="1">Quitter le quiz</button></p>'};
 $('qz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.v){S.lv=+d.v;save();return menu()}if(d.q)return begin(d.q);if(d.m)return menu();if(d.n){run.i++;return run.i<run.q.length?ask():end()}
 if(d.o){const q=run.q[run.i],ok=run.o[d.o]===q[4][0];if(ok)run.s++;if(q[1]!=='M')S.box[q[0]]=ok?Math.min(3,(S.box[q[0]]||0)+1):0;work();
 $('qz').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(run.o[x.dataset.o]===q[4][0])x.className='ok';else if(x===b)x.className='no'});
 $('fb').innerHTML='<div class="fb"><b>'+(ok?'Juste.':'Pas tout à fait.')+'</b> '+q[5]+'</div><button class="go" data-n="1">Continuer</button>';$('fb').lastChild.focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest'})}};
-const end=()=>{const k=run.k,s=run.s,t=run.q.length;$('qz').innerHTML='<h2>'+s+' sur '+t+'</h2><p>'+(s===t?'Sans faute. Refais-le demain pour l\'ancrer, ou monte d\'un niveau.':'Les questions ratées reviendront en premier la prochaine fois.')+'</p><div class="acts"><button class="go" data-q="'+k+'">Recommencer</button><button data-m="1">Changer de thème</button></div>'};
+const end=()=>{const k=run.k,s=run.s,t=run.q.length,p=pct(),b=run.p;S.qz.push([day(),k==='M'?'Calculs':k==='X'?'Mélange':TH[k][0],s,t]);S.qz=S.qz.slice(-30);work();$('qz').innerHTML='<h2>'+s+' sur '+t+'</h2><p>'+(s===t?'Sans faute. Refais-le demain pour l\'ancrer, ou monte d\'un niveau.':'Les questions ratées reviendront en premier la prochaine fois.')+'</p>'+(k==='M'?'':'<p><b>Ta progression : '+(p===b?p+' %':b+' % → '+p+' %')+'</b></p>')+'<div class="acts"><button class="go" data-q="'+k+'">Recommencer</button><button data-m="1">Changer de thème</button></div>'};
 
 // ---------- Gestes ----------
 let ge=null;
@@ -140,7 +157,7 @@ $('bk').onclick=()=>{$('code').value=enc();$('cpb').hidden=false;$('bm').textCon
 $('cpb').onclick=e=>copy('code',e.target);
 $('rs').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.replace(/\s/g,'')))));const n=NEW(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
 if(!ob(o)||!ob(o.box)||!ob(o.les)||!Array.isArray(o.days))throw 0;
-for(const k of['les','box','ges','chk','txt'])if(ob(o[k]))n[k]=o[k];n.days=o.days.map(String);n.oral=(Array.isArray(o.oral)?o.oral:[]).map(Number);n.lv=[0,1,2,3].includes(o.lv)?o.lv:0;n.slow=o.slow===true;
+for(const k of['les','box','ges','chk','txt'])if(ob(o[k]))n[k]=o[k];n.days=o.days.map(String);n.oral=(Array.isArray(o.oral)?o.oral:[]).map(Number);n.lv=[0,1,2,3].includes(o.lv)?o.lv:0;n.slow=o.slow===true;if(ob(o.prog))for(const k in o.prog)if(/^\d+-\d+-\d+$/.test(k)&&Number.isFinite(o.prog[k]))n.prog[k]=o.prog[k];n.qz=(Array.isArray(o.qz)?o.qz:[]).filter(x=>Array.isArray(x)&&x.length===4).map(x=>[String(x[0]),String(x[1]),+x[2]||0,+x[3]||0]);
 S=n;save();D.forEach((_,i)=>$('d'+i).checked=!!S.chk[i]);fill();stats();lessons();menu();gm();om();$('bm').textContent='C\'est fait : ta progression est revenue.'}
 catch(e){$('bm').textContent='Ce code n\'est pas complet. Colle-le en entier, puis réessaie. Rien n\'a été changé.'}};
 
@@ -148,5 +165,6 @@ catch(e){$('bm').textContent='Ce code n\'est pas complet. Colle-le en entier, pu
 const V=['accueil','lecons','quiz','gestes','dossier'];
 const route=()=>{let h=location.hash.slice(1);if(!V.includes(h))h='accueil';if(h!=='lecons')hush();V.forEach(v=>$('v-'+v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
 addEventListener('hashchange',route);
+if(pct()>0&&S.prog[day()]==null){S.prog[day()]=pct();save()}
 stats();lessons();dev(0);menu();gm();fill();om();mark();route();
 }
