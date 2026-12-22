@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),KEY='objectif-ap-v1';
-const NEW=()=>({les:{},box:{},ges:{},chk:{},txt:{},days:[],oral:[],lv:0});
+const NEW=()=>({les:{},box:{},ges:{},chk:{},txt:{},days:[],oral:[],lv:0,slow:false});
 let S=NEW();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -49,15 +49,16 @@ marche:l('M56 80L46 98M66 80L78 97')+l('M54 58L36 66M68 58L88 50')+l('M61 57V76'
 saute:l('M54 68L40 76M68 68L82 78')+l('M52 46L34 32M70 46L88 30')+l('M61 45V64',23,H)+hd(62,20)};
 const pose=k=>`<svg viewBox="0 0 120 106" aria-hidden="true"><path d="M8 102H112" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>${PO[k]}</svg>`;
 
-// ---------- Lecture à voix haute ----------
-const talk='speechSynthesis' in window;let playing=null;
-const hush=()=>{if(talk)speechSynthesis.cancel();playing=null;document.querySelectorAll('[data-say]').forEach(b=>b.textContent=b.dataset.say==='*'?'Tout écouter':'Écouter')};
-const say=(k,b)=>{if(playing===k)return hush();hush();playing=k;b.textContent='Arrêter';$('sayerr').textContent='';
-const parts=(k==='*'?L:L.filter(x=>x[0]===k)).flatMap(x=>[x[1]+'.',...x[3],'À retenir. '+x[4]]);
-const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));let began=false;
-parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.replace(/°C/g,'degrés').replace(/\bml\b/g,'millilitres'));u.lang='fr-FR';u.rate=.95;if(v)u.voice=v;u.onstart=()=>began=true;if(i===parts.length-1)u.onend=()=>{if(playing===k)hush()};speechSynthesis.speak(u)});
-setTimeout(()=>{if(playing===k&&!began){hush();$('sayerr').textContent='La lecture ne démarre pas sur cet appareil. Vérifie le son et qu\'une voix française est installée dans les réglages.'}},4000)};
-addEventListener('pagehide',hush);
+// ---------- Lecture à voix haute (fichiers enregistrés dans audio/) ----------
+const au=new Audio();au.preload='none';let playing=null,queue=[];
+const rate=()=>{au.defaultPlaybackRate=au.playbackRate=S.slow?.85:1};
+const mark=()=>{document.querySelectorAll('[data-say]').forEach(b=>{const k=b.dataset.say,on=playing===k;b.textContent=on?(au.paused?'Reprendre':'Pause'):k==='*'?'Tout écouter':'Écouter'});document.querySelectorAll('[data-slow]').forEach(b=>b.setAttribute('aria-pressed',String(!!S.slow===(b.dataset.slow==='1'))));$('stopall').hidden=!playing};
+const hush=()=>{playing=null;queue=[];au.pause();mark()};
+const fail=e=>{if(e&&e.name==='AbortError')return;hush();$('sayerr').textContent='La lecture ne démarre pas. Vérifie ta connexion Internet pour la première écoute, puis réessaie.'};
+const next=()=>{const k=queue.shift();if(!k)return hush();au.src='audio/'+k+'.mp3';rate();$('sayerr').textContent=playing==='*'?'Leçon en cours : '+L.find(x=>x[0]===k)[1]:'';au.play().then(mark).catch(fail)};
+const say=k=>{if(playing===k){if(au.paused)au.play().then(mark).catch(fail);else au.pause();return mark()}
+au.pause();playing=k;queue=k==='*'?L.map(x=>x[0]):[k];next()};
+au.onended=()=>{$('sayerr').textContent='';next()};au.onpause=au.onplay=mark;
 
 // ---------- Accueil ----------
 const stats=()=>{let n=0,o=S.days.includes(day())?0:1;while(S.days.includes(day(n+o)))n++;
@@ -67,10 +68,9 @@ const nx=L.find(x=>!S.les[x[0]]);$('start').textContent=nx?'Leçon du jour : '+n
 $('start').onclick=()=>{const nx=L.find(x=>!S.les[x[0]]);location.hash=nx?'lecons':'quiz';if(nx)setTimeout(()=>{const d=$('l-'+nx[0]);d.open=true;d.scrollIntoView({block:'start'})},80)};
 
 // ---------- Leçons ----------
-const lessons=op=>{let g='';$('les').innerHTML=L.map(x=>{const h=x[5]!==g?'<h3 class="grp">'+(g=x[5])+'</h3>':'';return h+'<details id="l-'+x[0]+'"'+(op===x[0]?' open':'')+'><summary>'+x[1]+'<span>'+(S.les[x[0]]?'Apprise. ':'')+x[2]+'</span></summary><ul>'+x[3].map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="key"><b>À retenir.</b> '+x[4]+'</div><div class="acts"><button data-l="'+x[0]+'"'+(S.les[x[0]]?'':' class="go"')+'>'+(S.les[x[0]]?'À revoir':'J\'ai appris cette leçon')+'</button>'+(talk?'<button data-say="'+x[0]+'">Écouter</button>':'')+'</div></details>'}).join('')};
-$('v-lecons').onclick=e=>{const d=e.target.dataset;if(d.say)return say(d.say,e.target);if(d.l){hush();S.les[d.l]=!S.les[d.l];work();lessons(d.l)}
+const lessons=op=>{let g='';$('les').innerHTML=L.map(x=>{const h=x[5]!==g?'<h3 class="grp">'+(g=x[5])+'</h3>':'';return h+'<details id="l-'+x[0]+'"'+(op===x[0]?' open':'')+'><summary>'+x[1]+'<span>'+(S.les[x[0]]?'Apprise. ':'')+x[2]+'</span></summary><ul>'+x[3].map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="key"><b>À retenir.</b> '+x[4]+'</div><div class="acts"><button data-l="'+x[0]+'"'+(S.les[x[0]]?'':' class="go"')+'>'+(S.les[x[0]]?'À revoir':'J\'ai appris cette leçon')+'</button>'+'<button data-say="'+x[0]+'">Écouter</button>'+'</div></details>'}).join('')};
+$('v-lecons').onclick=e=>{const d=e.target.dataset;if(d.say)return say(d.say);if(d.slow){S.slow=d.slow==='1';save();rate();return mark()}if(d.stop){$('sayerr').textContent='';return hush()}if(d.l){hush();S.les[d.l]=!S.les[d.l];work();lessons(d.l)}
 if(d.age){dev(+d.age)}};
-$('sayall').hidden=!talk;
 const dev=i=>{const a=DEV[i];$('ages').innerHTML=DEV.map((x,j)=>'<button data-age="'+j+'" aria-pressed="'+(i===j)+'">'+x[0]+'</button>').join('');
 $('devc').innerHTML='<div>'+pose(a[1])+'</div><dl>'+['Son corps','Ses mains','Son langage','Avec les autres','Idées de jeux'].map((t,j)=>'<dt>'+t+'</dt><dd>'+a[j+2]+'</dd>').join('')+'</dl>'};
 
@@ -140,7 +140,7 @@ $('bk').onclick=()=>{$('code').value=enc();$('cpb').hidden=false;$('bm').textCon
 $('cpb').onclick=e=>copy('code',e.target);
 $('rs').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.replace(/\s/g,'')))));const n=NEW(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
 if(!ob(o)||!ob(o.box)||!ob(o.les)||!Array.isArray(o.days))throw 0;
-for(const k of['les','box','ges','chk','txt'])if(ob(o[k]))n[k]=o[k];n.days=o.days.map(String);n.oral=(Array.isArray(o.oral)?o.oral:[]).map(Number);n.lv=[0,1,2,3].includes(o.lv)?o.lv:0;
+for(const k of['les','box','ges','chk','txt'])if(ob(o[k]))n[k]=o[k];n.days=o.days.map(String);n.oral=(Array.isArray(o.oral)?o.oral:[]).map(Number);n.lv=[0,1,2,3].includes(o.lv)?o.lv:0;n.slow=o.slow===true;
 S=n;save();D.forEach((_,i)=>$('d'+i).checked=!!S.chk[i]);fill();stats();lessons();menu();gm();om();$('bm').textContent='C\'est fait : ta progression est revenue.'}
 catch(e){$('bm').textContent='Ce code n\'est pas complet. Colle-le en entier, puis réessaie. Rien n\'a été changé.'}};
 
@@ -148,5 +148,5 @@ catch(e){$('bm').textContent='Ce code n\'est pas complet. Colle-le en entier, pu
 const V=['accueil','lecons','quiz','gestes','dossier'];
 const route=()=>{let h=location.hash.slice(1);if(!V.includes(h))h='accueil';if(h!=='lecons')hush();V.forEach(v=>$('v-'+v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
 addEventListener('hashchange',route);
-stats();lessons();dev(0);menu();gm();fill();om();route();
+stats();lessons();dev(0);menu();gm();fill();om();mark();route();
 }

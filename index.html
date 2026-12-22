@@ -95,7 +95,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}
 </style>
 <div class="devb"><div class="w"><h2>De 0 à 3 ans, que sait-il faire ?</h2><p>Choisis un âge. Ce sont des repères : chaque enfant avance à son rythme.</p><div class="chips" id="ages"></div><div id="devc" aria-live="polite"></div></div></div>
-<div class="w"><h2>Les leçons</h2><p>Cinq minutes chacune. Lis ou écoute, puis marque comme apprise. En voiture, lance l'écoute avant de démarrer.</p><button id="sayall" data-say="*">Tout écouter</button><p id="sayerr" role="status"></p><div class="les" id="les"></div></div>
+<div class="w"><h2>Les leçons</h2><p>Cinq minutes chacune. Lis ou écoute, puis marque comme apprise. En voiture, lance l'écoute avant de démarrer.</p><div class="chips"><button id="sayall" data-say="*">Tout écouter</button><button id="stopall" data-stop="1" hidden>Arrêter</button></div><p style="margin-bottom:6px"><b>Vitesse de la voix</b></p><div class="chips"><button data-slow="0">Normale</button><button data-slow="1">Plus lente</button></div><p id="sayerr" role="status"></p><div class="les" id="les"></div></div>
 </section>
 
 <section id="v-quiz" hidden>
