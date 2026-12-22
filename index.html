@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Objectif auxiliaire de puériculture</title>
+<meta name="description" content="Application pour préparer l'entrée en formation d'auxiliaire de puériculture.">
+<meta name="theme-color" content="#0f3644">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d2630);--sun:light-dark(#ffd052,#5a4300);--ink:light-dark(#0f3644,#eaf6f8);--soft:light-dark(#dff1f3,#163b48);--hot:light-dark(#c93a17,#ff8a66);--btn:light-dark(#0f3644,#ffd052);--btnt:light-dark(#fff,#0d2630);--ok:light-dark(#cdeedd,#14503a);--no:light-dark(#ffdcd2,#662615);--line:light-dark(#9cc4cc,#3d6b7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,50px)}h2{font-size:30px}h3{font-size:21px}
+p{margin:0 0 .8em;max-width:66ch}a{color:inherit}
+.w{max-width:1040px;margin:auto;padding:28px 18px}
+button{font:700 16px/1.25 "Nunito Sans",sans-serif;min-height:46px;padding:11px 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+button.go{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+section[hidden]{display:none}small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--btn);display:flex;overflow-x:auto;padding:4px 6px;gap:2px}
+nav a{flex:1 0 auto;text-align:center;padding:12px 8px;color:var(--btnt);text-decoration:none;font-weight:700;font-size:15px;border-radius:10px}
+@media(max-width:380px){nav a{font-size:14px;padding:12px 5px}}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+</style>
+<nav aria-label="Rubriques"><a href="#accueil">Accueil</a><a href="#lecons">Leçons</a><a href="#quiz">Quiz</a><a href="#gestes">Gestes</a><a href="#dossier">Dossier</a></nav>
+<main>
+
+<section id="v-accueil">
+<style>
+.hero{background:var(--sun)}
+.hero .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:center}
+.hero svg{width:100%;height:auto;display:block}.hero text{font:700 15px "Nunito Sans",sans-serif;fill:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 26px;padding:0;list-style:none}
+.stats b{font:700 36px/1 "Baloo 2",sans-serif;display:block;color:var(--hot)}
+.bloc{padding:0;margin:0;list-style:none}.bloc li{padding:12px 0;border-top:2px solid var(--soft)}
+</style>
+<div class="hero"><div class="w"><div>
+<h1>Objectif auxiliaire de puériculture</h1>
+<p>Dix minutes par jour : une leçon, un quiz, un geste. Et en parallèle, ton dossier pour entrer en formation.</p>
+<div class="acts"><button class="go" id="start"></button></div>
+</div>
+<svg viewBox="0 0 440 330" role="img" aria-label="Bébé couché sur le dos dans un lit vide, en gigoteuse">
+<rect x="70" y="62" width="300" height="206" rx="22" fill="#0f3644"/><rect x="84" y="76" width="272" height="178" rx="12" fill="#fff"/>
+<g stroke="#0f3644" stroke-width="5"><path d="M84 76V254M356 76V254"/></g>
+<path d="M176 128q-26 4-34-16M176 202q-26-4-34 16" stroke="#e9a27c" stroke-width="17" stroke-linecap="round" fill="none"/>
+<path d="M170 132q0-14 16-14l116-14q26 0 26 61t-26 61l-116-14q-16 0-16-14z" fill="#f0512d"/>
+<path d="M184 165H322" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/>
+<circle cx="138" cy="165" r="38" fill="#e9a27c"/><path d="M103 150q-6 15 0 30" stroke="#5b3524" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M146 146q8 5 0 11M146 173q8 5 0 11" stroke="#5b3524" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M161 159q6 6 0 12" stroke="#b23a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<g stroke="var(--ink)" stroke-width="2"><path d="M138 34V122M300 34V100M220 296V240"/></g>
+<text x="138" y="24" text-anchor="middle">Sur le dos, à plat</text><text x="300" y="24" text-anchor="middle">Une gigoteuse</text><text x="220" y="316" text-anchor="middle">Matelas ferme, rien d'autre dans le lit</text>
+</svg></div></div>
+<div class="w">
+<ul class="stats" id="stats"></ul>
+<h2>Ce qu'on apprend en formation</h2>
+<p>1 540 heures, moitié cours, moitié stages, réparties en 5 blocs. Cette appli prépare surtout la sélection et les bases du bloc 1.</p>
+<ol class="bloc">
+<li><b>Bloc 1.</b> Accompagner l'enfant et le soigner au quotidien : <b style="color:var(--hot)">tu es ici</b></li>
+<li><b>Bloc 2.</b> Observer son état de santé et réaliser des soins, avec l'infirmier</li>
+<li><b>Bloc 3.</b> Informer et accompagner les parents, l'entourage et les personnes en formation</li>
+<li><b>Bloc 4.</b> Entretenir l'environnement de l'enfant et le matériel</li>
+<li><b>Bloc 5.</b> Travailler en équipe et transmettre les informations</li></ol>
+<style>.save{background:var(--soft);border-radius:18px;padding:20px;margin:26px 0}.save textarea{min-height:80px;margin-bottom:10px;overflow-wrap:anywhere}</style>
+<div class="save"><h2>Sauvegarder ma progression</h2><p>Pour changer de téléphone sans rien perdre : crée un code ici, puis colle-le dans l'appli de l'autre téléphone.</p>
+<label for="code"><b>Code de sauvegarde</b></label><textarea id="code" spellcheck="false"></textarea>
+<div class="acts"><button class="go" id="bk">Créer mon code</button><button id="cpb" hidden>Copier</button><button id="rs">Restaurer ce code</button></div><p id="bm" role="status"></p></div>
+<p><small>Cette appli aide à réviser. Elle ne remplace ni la formation, ni un avis médical, ni une formation aux premiers secours. En cas d'urgence : 15 ou 112.</small></p>
+</div>
+</section>
+
+<section id="v-lecons" hidden>
+<style>
+.les{display:grid;gap:10px}
+.les details{background:var(--soft);border-radius:16px;padding:0 18px}
+.les summary{cursor:pointer;padding:16px 0;font:700 21px/1.2 "Baloo 2",sans-serif}
+.les summary span{font:600 14px "Nunito Sans",sans-serif;display:block}
+.les ul{padding-left:20px;margin:0 0 14px}.les li{margin-bottom:7px}
+.key{background:var(--sun);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.les .acts{margin:0 0 18px}.grp{margin:22px 0 2px}
+.devb{background:var(--sun)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.chips button{padding:10px 14px}.chips [aria-pressed=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+#devc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;align-items:center}#devc svg{width:100%;max-width:300px;display:block;margin:auto}
+dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}
+</style>
+<div class="devb"><div class="w"><h2>De 0 à 3 ans, que sait-il faire ?</h2><p>Choisis un âge. Ce sont des repères : chaque enfant avance à son rythme.</p><div class="chips" id="ages"></div><div id="devc" aria-live="polite"></div></div></div>
+<div class="w"><h2>Les leçons</h2><p>Cinq minutes chacune. Lis ou écoute, puis marque comme apprise. En voiture, lance l'écoute avant de démarrer.</p><button id="sayall" data-say="*">Tout écouter</button><p id="sayerr" role="status"></p><div class="les" id="les"></div></div>
+</section>
+
+<section id="v-quiz" hidden>
+<style>
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.pick button{padding:20px;background:var(--soft);border-color:var(--soft)}.pick b{font:700 22px "Baloo 2",sans-serif;display:block}
+.pick span{font-weight:400}
+.bar{height:10px;background:var(--soft);border-radius:9px;margin-bottom:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
+.opts{display:grid;gap:10px;margin:16px 0}.opts .ok{background:var(--ok);opacity:1}.opts .no{background:var(--no);opacity:1}
+button:disabled{cursor:default;color:var(--ink)}
+.quiet{border-color:transparent;text-decoration:underline;padding-left:0;margin-top:14px}
+.fb{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+</style>
+<div class="w" id="qz" aria-live="polite"></div>
+</section>
+
+<section id="v-gestes" hidden>
+<style>#gz .pick{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}#gz .pick button{padding:12px}#gz svg{width:100%;height:auto;display:block;margin-bottom:8px}
+.fig{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:18px 14px;line-height:1.35}
+.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}.two button{padding:10px;display:flex;flex-direction:column}
+.done{padding-left:26px}.done li{margin-bottom:6px;font-weight:600}</style>
+<div class="w" id="gz" aria-live="polite"></div>
+</section>
+
+<section id="v-dossier" hidden>
+<style>
+.call{background:var(--sun)}
+.chk label{display:flex;gap:12px;padding:12px 0;border-top:2px solid var(--soft);cursor:pointer}
+.chk input{width:24px;height:24px;flex:none;accent-color:var(--hot)}
+.itv{margin-bottom:22px}.itv label{font-weight:700;display:block}
+textarea{width:100%;min-height:110px;font:16px/1.5 "Nunito Sans",sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px}
+.tm{font:700 54px/1 "Baloo 2",sans-serif;color:var(--hot);font-variant-numeric:tabular-nums;margin:10px 0}
+.sec{margin-top:36px}.big{min-height:320px}.ora{background:var(--soft);border-radius:18px;padding:20px}.ora .fb{background:var(--bg)}
+.gr{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:2px solid var(--line)}select{font:700 17px "Nunito Sans",sans-serif;min-height:46px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}.ora>.go{margin-top:14px}
+</style>
+<div class="call"><div class="w"><h2>D'abord, appelle l'école</h2>
+<p>En Guadeloupe, l'institut (IFAP) dépend du CHU. En 2025, les inscriptions n'auraient duré que quelques jours, du 2 au 6 juin ; en 2023, c'était en mars. Demande dès maintenant les dates de 2027, les pièces exigées et s'il y a un entretien.</p>
+<p><b>IFAP, Campus sanitaire et social, Saint-Claude</b><br><a href="tel:+590590891237">05 90 89 12 37</a><br><a href="mailto:sec.iefp@chu-guadeloupe.fr">sec.iefp@chu-guadeloupe.fr</a></p></div></div>
+<div class="w">
+<h2>Ton dossier</h2><p>Liste type, tirée d'un autre institut (CHU de Nîmes, 2026). La liste officielle de ton école passe avant.</p>
+<div class="chk" id="chk"></div>
+<div class="sec"><h2>Écrire mon dossier</h2><p>Réponds aux questions avec tes mots et tes exemples vrais. L'appli met tes réponses bout à bout ; elle n'invente rien. Si tu fais relire ton texte par une IA, vérifie si ton école demande de le déclarer.</p><div class="les" id="ate"></div></div>
+<div class="sec"><h2>Oral blanc</h2><p>Utile seulement si l'IFAP confirme un entretien : en 2022, la Guadeloupe choisissait sur dossier uniquement.</p><div class="ora" id="ora"></div></div>
+<div class="sec"><h2>Sources</h2><p><small>Formation : <a href="https://sante.gouv.fr/la-formation-au-metier-dauxiliaire-de-puericulture">ministère de la Santé</a>. Sélection : <a href="https://www.chu-nimes.fr/sites/default/files/media/2026-04/ap-voie-selection-2026-notice-dinformation.pdf">notice du CHU de Nîmes 2026</a>. École : <a href="https://www.onisep.fr/ressources/structures-enseignement/guadeloupe/guadeloupe/institut-de-formation-des-auxiliaires-puericultrices">Onisep</a>. Sommeil : <a href="https://www.sante.fr/la-chambre-le-lit-le-couchage-prevenir-la-min-mort-inattendue-du-nourrisson">sante.fr</a>. Bain : <a href="https://www.sante.fr/lhygiene-corporelle-de-bebe">Santé publique France</a>. Biberon : <a href="https://www.anses.fr/fr/article/biberon-comment-preparer-conserver">Anses</a>. Développement : <a href="https://www.larevuedupraticien.fr/outil/developpement-psychomoteur-acquisitions-en-fonction-de-lage-de-0-6-ans">La Revue du Praticien</a>. Fièvre et urgences : <a href="https://www.sante.fr/node/2055429">sante.fr</a>. Les gestes de change, de portage, les situations, la douleur et la posture professionnelle sont des repères généraux, à faire valider par un formateur.</small></p></div>
+</div>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.storage?.persist?.()</script>
+</body>
+</html>
