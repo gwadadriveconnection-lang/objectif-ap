@@ -55,7 +55,7 @@ const rate=()=>{au.defaultPlaybackRate=au.playbackRate=S.slow?.85:1};
 const mark=()=>{document.querySelectorAll('[data-say]').forEach(b=>{const k=b.dataset.say,on=playing===k;b.textContent=on?(au.paused?'Reprendre':'Pause'):k==='*'?'Tout écouter':'Écouter'});document.querySelectorAll('[data-slow]').forEach(b=>b.setAttribute('aria-pressed',String(!!S.slow===(b.dataset.slow==='1'))));$('stopall').hidden=!playing};
 const hush=()=>{playing=null;queue=[];au.pause();mark()};
 const fail=e=>{if(e&&e.name==='AbortError')return;hush();$('sayerr').textContent='La lecture ne démarre pas. Vérifie ta connexion Internet pour la première écoute, puis réessaie.'};
-const next=()=>{const k=queue.shift();if(!k)return hush();au.src='audio/'+k+'.mp3';rate();$('sayerr').textContent=playing==='*'?'Leçon en cours : '+L.find(x=>x[0]===k)[1]:'';au.play().then(mark).catch(fail)};
+const next=()=>{const k=queue.shift();if(!k)return hush();au.src='audio/'+k+'-3.mp3';rate();$('sayerr').textContent=playing==='*'?'Leçon en cours : '+L.find(x=>x[0]===k)[1]:'';au.play().then(mark).catch(fail)};
 const say=k=>{if(playing===k){if(au.paused)au.play().then(mark).catch(fail);else au.pause();return mark()}
 au.pause();playing=k;queue=k==='*'?L.map(x=>x[0]):[k];next()};
 au.onended=()=>{$('sayerr').textContent='';next()};au.onpause=au.onplay=mark;

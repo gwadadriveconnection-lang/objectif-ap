@@ -1,5 +1,5 @@
 // Pour une mise à jour du contenu : le réseau passe en premier, le cache sert hors connexion.
-const PRE='objectif-ap-',C=PRE+'v2',F=['./','index.html','data.js','app.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const PRE='objectif-ap-',C=PRE+'v3',F=['./','index.html','data.js','app.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 // Ne supprime que les caches de cette appli : les autres applis du même compte partagent l'adresse.
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(PRE)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
