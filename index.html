@@ -31,10 +31,10 @@ section[hidden]{display:none}small{font-size:14px}
 <style>
 nav{position:sticky;top:0;z-index:5;background:var(--btn);display:flex;overflow-x:auto;padding:4px 6px;gap:2px}
 nav a{flex:1 0 auto;text-align:center;padding:12px 8px;color:var(--btnt);text-decoration:none;font-weight:700;font-size:15px;border-radius:10px}
-@media(max-width:380px){nav a{font-size:14px;padding:12px 5px}}
+@media(max-width:460px){nav{gap:0;padding:4px}nav a{font-size:13.5px;padding:12px 3px}}
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
 </style>
-<nav aria-label="Rubriques"><a href="#accueil">Accueil</a><a href="#lecons">Leçons</a><a href="#quiz">Quiz</a><a href="#gestes">Gestes</a><a href="#dossier">Dossier</a></nav>
+<nav aria-label="Rubriques"><a href="#accueil">Accueil</a><a href="#metier">Métier</a><a href="#lecons">Leçons</a><a href="#quiz">Quiz</a><a href="#gestes">Gestes</a><a href="#dossier">Dossier</a></nav>
 <main>
 
 <section id="v-accueil">
@@ -94,6 +94,20 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 </div>
 </section>
 
+<section id="v-metier" hidden>
+<style>
+.mt{background:var(--sun)}.mt p{font-size:19px;line-height:1.45}
+#fiche h2{margin:34px 0 10px}#fiche>h2:first-child{margin-top:0}
+.gr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:4px 30px}.gr2>div{border-top:2px solid var(--soft);padding:10px 0}.gr2 h2{margin-top:10px!important}
+.hor>div{display:grid;grid-template-columns:5.2em minmax(0,1fr);border-top:2px solid var(--soft);padding:9px 0}.hor dd{margin:0}.hor dt{color:var(--hot)}
+#fiche li{margin-bottom:6px;max-width:66ch}
+</style>
+<div class="mt"><div class="w"><h1>C'est quoi, une auxiliaire de puériculture ?</h1><p id="mdef"></p><div class="acts"><button class="go" data-say="metier">Écouter</button><button data-pq="1">Me tester sur le métier</button></div></div></div>
+<div class="w"><div id="fiche"></div>
+<div class="sec"><h2>Et toi ?</h2><p>Quatorze questions personnelles. Il n'y a pas de bonne réponse : sois vraie. Elles serviront pour ta lettre et ton oral. Tes textes restent sur ton téléphone.</p><p id="mn" role="status"></p><div id="moi"></div></div>
+<p><small>Sources : <a href="https://solidarites.gouv.fr/auxiliaire-de-puericulture-ap">ministère des Solidarités</a>, <a href="https://www.onisep.fr/ressources/Univers-Metier/Metiers/auxiliaire-de-puericulture">Onisep</a>, <a href="https://jobpublic.fr/blog/grille-indiciaire-auxiliaire-de-puericulture-2026-salaire">grille 2026</a>. Les salaires changent : à vérifier avant de décider.</small></p></div>
+</section>
+
 <section id="v-lecons" hidden>
 <style>
 .les{display:grid;gap:10px}
@@ -122,6 +136,7 @@ dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}
 .opts{display:grid;gap:10px;margin:16px 0}.opts .ok{background:var(--ok);opacity:1}.opts .no{background:var(--no);opacity:1}
 button:disabled{cursor:default;color:var(--ink)}
 .quiet{border-color:transparent;text-decoration:underline;padding-left:0;margin-top:14px}
+.pick .exa{background:var(--sun);border-color:var(--sun)}.qtm{font-weight:700;color:var(--hot);font-variant-numeric:tabular-nums;margin:4px 0 12px}
 .fb{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 </style>
 <div class="w" id="qz" aria-live="polite"></div>
@@ -144,7 +159,7 @@ button:disabled{cursor:default;color:var(--ink)}
 textarea{width:100%;min-height:110px;font:16px/1.5 "Nunito Sans",sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px}
 .tm{font:700 54px/1 "Baloo 2",sans-serif;color:var(--hot);font-variant-numeric:tabular-nums;margin:10px 0}
 .sec{margin-top:36px}.big{min-height:320px}.ora{background:var(--soft);border-radius:18px;padding:20px}.ora .fb{background:var(--bg)}
-.gr{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:2px solid var(--line)}select{font:700 17px "Nunito Sans",sans-serif;min-height:46px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}.ora>.go{margin-top:14px}
+.gr{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:2px solid var(--line)}select{font:700 17px "Nunito Sans",sans-serif;min-height:46px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}.rep2 summary{cursor:pointer;font-weight:700;padding:12px 0}
 </style>
 <div class="call"><div class="w"><h2>D'abord, appelle l'école</h2>
 <p>En Guadeloupe, l'institut (IFAP) dépend du CHU. En 2025, les inscriptions n'auraient duré que quelques jours, du 2 au 6 juin ; en 2023, c'était en mars. Demande dès maintenant les dates de 2027, les pièces exigées et s'il y a un entretien.</p>
@@ -153,7 +168,7 @@ textarea{width:100%;min-height:110px;font:16px/1.5 "Nunito Sans",sans-serif;padd
 <h2>Ton dossier</h2><p>Liste type, tirée d'un autre institut (CHU de Nîmes, 2026). La liste officielle de ton école passe avant.</p>
 <div class="chk" id="chk"></div>
 <div class="sec"><h2>Écrire mon dossier</h2><p>Réponds aux questions avec tes mots et tes exemples vrais. L'appli met tes réponses bout à bout ; elle n'invente rien. Si tu fais relire ton texte par une IA, vérifie si ton école demande de le déclarer.</p><div class="les" id="ate"></div></div>
-<div class="sec"><h2>Oral blanc</h2><p>Utile seulement si l'IFAP confirme un entretien : en 2022, la Guadeloupe choisissait sur dossier uniquement.</p><div class="ora" id="ora"></div></div>
+<div class="sec"><h2>Passer un oral</h2><div class="ora" id="ora"></div><p style="margin-top:12px"><small>L'IFAP doit te confirmer s'il y a un entretien : en 2022, la Guadeloupe choisissait sur dossier uniquement. L'entraînement sert de toute façon, pour ta lettre et tes stages.</small></p></div>
 <div class="sec"><h2>Sources</h2><p><small>Formation : <a href="https://sante.gouv.fr/la-formation-au-metier-dauxiliaire-de-puericulture">ministère de la Santé</a>. Sélection : <a href="https://www.chu-nimes.fr/sites/default/files/media/2026-04/ap-voie-selection-2026-notice-dinformation.pdf">notice du CHU de Nîmes 2026</a>. École : <a href="https://www.onisep.fr/ressources/structures-enseignement/guadeloupe/guadeloupe/institut-de-formation-des-auxiliaires-puericultrices">Onisep</a>. Sommeil : <a href="https://www.sante.fr/la-chambre-le-lit-le-couchage-prevenir-la-min-mort-inattendue-du-nourrisson">sante.fr</a>. Bain : <a href="https://www.sante.fr/lhygiene-corporelle-de-bebe">Santé publique France</a>. Biberon : <a href="https://www.anses.fr/fr/article/biberon-comment-preparer-conserver">Anses</a>. Développement : <a href="https://www.larevuedupraticien.fr/outil/developpement-psychomoteur-acquisitions-en-fonction-de-lage-de-0-6-ans">La Revue du Praticien</a>. Fièvre et urgences : <a href="https://www.sante.fr/node/2055429">sante.fr</a>. Rôle et domaines d'activité : <a href="https://dicom-portail-sante2.cegedim.cloud/IMG/pdf/10_juin_2021_-_vf_annexe_i_referentiel_activites_ap.pdf">référentiel officiel</a>. Diversification : <a href="https://www.sante.fr/node/19853251">Santé publique France</a>. Maladies en collectivité : <a href="https://www.unsaproassmat.org/IMG/pdf/guide-pratique-des-maladies-infectieuses.pdf">guide de l'Assurance maladie</a>, à confirmer avec le protocole de la structure. Accidents : <a href="https://www.sante.fr/eviter-les-accidents-domestiques-des-enfants">1000 premiers jours</a>. Respiration et pouls : <a href="https://hug.ch/sites/interhug/files/structures/saup_professionnels/fichiers/taille-glasgow-pals_carte.pdf">Hôpitaux universitaires de Genève</a>. Lait maternel : <a href="https://mairie-albi.fr/sites/default/files/publi-pdf/Guide-allaitement-juin2024.pdf">guide allaitement 2024</a>. Charte d'accueil : <a href="https://www.caf.fr/sites/default/files/medias/351/OSP/PetiteEnfance/EAJE/charte-nationale-accueil-du-jeune-enfant.pdf">CAF</a>. Les réponses de jury, les études de cas, les gestes de change, de portage, les situations, la douleur et la posture professionnelle sont des repères généraux, à faire valider par un formateur.</small></p></div>
 </div>
 </section>
