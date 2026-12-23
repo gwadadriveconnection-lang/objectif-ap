@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),KEY='objectif-ap-v1';
-const NEW=()=>({les:{},box:{},ges:{},chk:{},txt:{},days:[],oral:[],lv:0,slow:false,prog:{},qz:[],cas:{},cv:0,neuf:'',seen:{},ser:9,ex:[]});
+const NEW=()=>({les:{},box:{},ges:{},chk:{},txt:{},days:[],oral:[],lv:0,vit:1,prog:{},qz:[],cas:{},cv:0,neuf:'',seen:{},ser:9,ex:[]});
 let S=NEW();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -53,8 +53,10 @@ const pose=k=>`<svg viewBox="0 0 120 106" aria-hidden="true"><path d="M8 102H112
 
 // ---------- Lecture à voix haute (fichiers enregistrés dans audio/) ----------
 const au=new Audio();au.preload='none';let playing=null,queue=[];
-const rate=()=>{au.defaultPlaybackRate=au.playbackRate=S.slow?.85:1};
-const mark=()=>{document.querySelectorAll('[data-say]').forEach(b=>{const k=b.dataset.say,on=playing===k;b.textContent=on?(au.paused?'Reprendre':'Pause'):k==='*'?'Tout écouter':'Écouter l\'essentiel'});document.querySelectorAll('[data-slow]').forEach(b=>b.setAttribute('aria-pressed',String(!!S.slow===(b.dataset.slow==='1'))));$('stopall').hidden=!playing};
+// Vitesses : lente (95 mots/min), juste milieu (112), rapide (133).
+const VIT=[1,1.18,1.4];au.preservesPitch=au.webkitPreservesPitch=true;
+const rate=()=>{au.defaultPlaybackRate=au.playbackRate=VIT[S.vit]||VIT[1]};
+const mark=()=>{document.querySelectorAll('[data-say]').forEach(b=>{const k=b.dataset.say,on=playing===k;b.textContent=on?(au.paused?'Reprendre':'Pause'):k==='*'?'Tout écouter':'Écouter l\'essentiel'});document.querySelectorAll('[data-vit]').forEach(b=>b.setAttribute('aria-pressed',String(S.vit===+b.dataset.vit)));$('stopall').hidden=!playing};
 const hush=()=>{playing=null;queue=[];au.pause();mark()};
 const fail=e=>{if(e&&e.name==='AbortError')return;hush();$('sayerr').textContent='La lecture ne démarre pas. Vérifie ta connexion Internet pour la première écoute, puis réessaie.'};
 const next=()=>{const k=queue.shift();if(!k)return hush();au.src='audio/'+k+'-3.mp3';rate();$('sayerr').textContent=playing==='*'?'Leçon en cours : '+(L.find(x=>x[0]===k)||[])[1]:'';au.play().then(mark).catch(fail)};
@@ -91,7 +93,7 @@ $('start').onclick=()=>{const nx=L.find(x=>!S.les[x[0]]);location.hash=nx?'lecon
 const ul=(t,a)=>a?'<h4>'+t+'</h4><ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'';
 const more=k=>{const e=E[k];return e?'<details class="plus"><summary>Pour aller plus loin</summary>'+ul('Comprendre pourquoi',e.pq)+ul('Dans le détail',e.pas)+ul('Les erreurs fréquentes',e.err)+ul('Observer et transmettre',e.obs)+'<h4>Question de jury</h4><p><b>'+e.jury[0]+'</b></p><details class="rep"><summary>Voir une réponse possible</summary><p>'+e.jury[1]+'</p></details><h4>Vocabulaire</h4><dl>'+e.mots.map(m=>'<dt>'+m[0]+'</dt><dd>'+m[1]+'</dd>').join('')+'</dl></details>':''};
 const lessons=op=>{let g='';$('les').innerHTML=L.map(x=>{const h=x[5]!==g?'<h3 class="grp">'+(g=x[5])+'</h3>':'';return h+'<details id="l-'+x[0]+'"'+(op===x[0]?' open':'')+'><summary>'+x[1]+'<span>'+(S.les[x[0]]?'Apprise. ':'')+x[2]+'</span></summary><ul>'+x[3].map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="key"><b>À retenir.</b> '+x[4]+'</div>'+more(x[0])+'<div class="acts"><button data-l="'+x[0]+'"'+(S.les[x[0]]?'':' class="go"')+'>'+(S.les[x[0]]?'À revoir':'J\'ai appris cette leçon')+'</button>'+'<button data-say="'+x[0]+'">Écouter</button>'+'</div></details>'}).join('')};
-$('v-lecons').onclick=e=>{const d=e.target.dataset;if(d.say)return say(d.say);if(d.slow){S.slow=d.slow==='1';save();rate();return mark()}if(d.stop){$('sayerr').textContent='';return hush()}if(d.l){hush();S.les[d.l]=!S.les[d.l];work();lessons(d.l)}
+$('v-lecons').onclick=e=>{const d=e.target.dataset;if(d.say)return say(d.say);if(d.vit){S.vit=+d.vit;save();rate();return mark()}if(d.stop){$('sayerr').textContent='';return hush()}if(d.l){hush();S.les[d.l]=!S.les[d.l];work();lessons(d.l)}
 if(d.age){dev(+d.age)}};
 const low=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const GL=Object.values(E).flatMap(e=>e.mots).sort((a,b)=>a[0].localeCompare(b[0],'fr'));
@@ -202,7 +204,7 @@ $('bk').onclick=()=>{$('code').value=enc();$('cpb').hidden=false;$('bm').textCon
 $('cpb').onclick=e=>copy('code',e.target);
 $('rs').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.replace(/\s/g,'')))));const n=NEW(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
 if(!ob(o)||!ob(o.box)||!ob(o.les)||!Array.isArray(o.days))throw 0;
-for(const k of['les','box','ges','chk','txt'])if(ob(o[k]))n[k]=o[k];n.days=o.days.map(String);n.oral=(Array.isArray(o.oral)?o.oral:[]).map(Number).filter(Number.isFinite);n.ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>Array.isArray(x)&&Number.isFinite(x[1])).map(x=>[String(x[0]),x[1]]);if(ob(o.seen))for(const k in o.seen)if(Number.isFinite(o.seen[k]))n.seen[k]=o.seen[k];n.ser=Number.isFinite(o.ser)?o.ser:9;n.cv=3;if(ob(o.cas))for(const c of CAS)if(Array.isArray(o.cas[c[0]]))n.cas[c[0]]=o.cas[c[0]].map(Boolean);if(o.cv!==3)n.neuf=day();n.lv=[0,1,2,3].includes(o.lv)?o.lv:0;n.slow=o.slow===true;if(o.cv===3&&ob(o.prog))for(const k in o.prog)if(/^\d+-\d+-\d+$/.test(k)&&Number.isFinite(o.prog[k]))n.prog[k]=o.prog[k];n.qz=(Array.isArray(o.qz)?o.qz:[]).filter(x=>Array.isArray(x)&&x.length===4).map(x=>[String(x[0]),String(x[1]),+x[2]||0,+x[3]||0]);
+for(const k of['les','box','ges','chk','txt'])if(ob(o[k]))n[k]=o[k];n.days=o.days.map(String);n.oral=(Array.isArray(o.oral)?o.oral:[]).map(Number).filter(Number.isFinite);n.ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>Array.isArray(x)&&Number.isFinite(x[1])).map(x=>[String(x[0]),x[1]]);if(ob(o.seen))for(const k in o.seen)if(Number.isFinite(o.seen[k]))n.seen[k]=o.seen[k];n.ser=Number.isFinite(o.ser)?o.ser:9;n.cv=3;if(ob(o.cas))for(const c of CAS)if(Array.isArray(o.cas[c[0]]))n.cas[c[0]]=o.cas[c[0]].map(Boolean);if(o.cv!==3)n.neuf=day();n.lv=[0,1,2,3].includes(o.lv)?o.lv:0;n.vit=[0,1,2].includes(o.vit)?o.vit:1;if(o.cv===3&&ob(o.prog))for(const k in o.prog)if(/^\d+-\d+-\d+$/.test(k)&&Number.isFinite(o.prog[k]))n.prog[k]=o.prog[k];n.qz=(Array.isArray(o.qz)?o.qz:[]).filter(x=>Array.isArray(x)&&x.length===4).map(x=>[String(x[0]),String(x[1]),+x[2]||0,+x[3]||0]);
 S=n;save();D.forEach((_,i)=>$('d'+i).checked=!!S.chk[i]);fill();stats();lessons();menu();gm();om();$('bm').textContent='C\'est fait : ta progression est revenue.'}
 catch(e){$('bm').textContent='Ce code n\'est pas complet. Colle-le en entier, puis réessaie. Rien n\'a été changé.'}};
 
